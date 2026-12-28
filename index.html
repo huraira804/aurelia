@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#111713" />
+    <title>AUREVIA — Savings, thoughtfully</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brandmark">◈</div>
+          <div>
+            <div class="brandname">AUREVIA</div>
+            <div class="tagline">Savings, thoughtfully</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn" id="exportBtn">Export Statement ↓</button
+          ><button class="btn" id="backupBtn">Backup</button>
+          <button
+            class="iconbtn"
+            id="themeBtn"
+            title="Toggle theme"
+            aria-label="Toggle theme"
+          >
+            ☾
+          </button>
+        </div>
+      </header>
+      <section class="hero" id="dashboard">
+        <div>
+          <div class="eyebrow">Your financial journey</div>
+          <h1>Build a brighter tomorrow.</h1>
+          <p>Small, consistent steps. A future shaped by you.</p>
+        </div>
+        <div class="today" id="todayText"></div>
+      </section>
+      <section class="stats">
+        <div class="stat">
+          <label>Total saved</label><strong id="totalSaved">Rs. 0</strong
+          ><small>Across all active and paused plans</small>
+        </div>
+        <div class="stat">
+          <label>Active plans</label><strong id="activePlans">0</strong
+          ><small id="planCountNote">0 plans created</small>
+        </div>
+        <div class="stat">
+          <label>Completed entries</label><strong id="completedCount">0</strong
+          ><small>Daily contributions recorded</small>
+        </div>
+        <div class="stat">
+          <label>Overall progress</label><strong id="overallProgress">0%</strong
+          ><small>Against all plan targets</small>
+        </div>
+      </section>
+      <div class="layout">
+        <main>
+          <section class="panel" id="plans">
+            <div class="panelhead">
+              <div>
+                <h2>Your savings plans</h2>
+                <div class="sub">Every goal starts with a plan.</div>
+              </div>
+              <button class="btn primary" id="newPlanBtn">
+                ＋ Create plan
+              </button>
+            </div>
+            <div class="plans" id="plansList"></div>
+          </section>
+          <section class="panel" id="history" style="margin-top: 18px">
+            <div class="panelhead">
+              <div>
+                <h2>Saving history</h2>
+                <div class="sub">Your previous entries, all in one place.</div>
+              </div>
+            </div>
+            <div class="history-controls" style="margin-bottom: 12px">
+              <input
+                class="field"
+                id="historySearch"
+                placeholder="Search plan or date…"
+              /><select class="field" id="historyFilter">
+                <option value="all">All plans</option>
+              </select>
+            </div>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Plan</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
+            <div class="sub" id="historySummary" style="margin-top: 12px"></div>
+          </section>
+        </main>
+        <aside class="side-stack">
+          <section class="quick">
+            <div class="eyebrow">A note to remember</div>
+            <h2>Consistency creates freedom.</h2>
+            <p>
+              Progress isn't about how much you save in one day. It's about
+              showing up for your goals, one day at a time.
+            </p>
+            <button class="btn" id="quickAddBtn">＋ Add today's saving</button>
+          </section>
+          <section class="panel" id="overview">
+            <div class="panelhead">
+              <div>
+                <h2>Monthly overview</h2>
+                <div class="sub" id="monthLabel"></div>
+              </div>
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: end;
+              "
+            >
+              <div>
+                <div class="sub">Saved this month</div>
+                <div
+                  id="monthTotal"
+                  style="
+                    font:
+                      600 27px &quot;Playfair Display&quot;,
+                      serif;
+                    margin-top: 7px;
+                  "
+                >
+                  Rs. 0
+                </div>
+              </div>
+              <div class="eyebrow" id="monthEntries">0 entries</div>
+            </div>
+            <div class="progress">
+              <span id="monthBar" style="width: 0%"></span>
+            </div>
+            <div class="sub">
+              Based on completed entries recorded this month.
+            </div>
+          </section>
+          <section class="panel" id="privacy">
+            <div class="panelhead">
+              <div>
+                <h2>Data & privacy</h2>
+                <div class="sub">Your records stay in this browser.</div>
+              </div>
+            </div>
+            <p class="hint">
+              AUREVIA saves plans and entries automatically on this device. Use
+              Backup to keep a copy before changing browser or device. This
+              version does not use an online account or cloud sync.
+            </p>
+            <div
+              style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px"
+            >
+              <button class="btn" id="restoreBtn">Restore backup</button
+              ><button class="btn" id="clearBtn">Clear all data</button
+              ><input
+                type="file"
+                id="restoreFile"
+                accept="application/json"
+                class="hidden"
+              />
+            </div>
+          </section>
+        </aside>
+      </div>
+      <section class="feature-grid" aria-label="Savings insights and tools">
+        <article class="feature-card">
+          <div class="eyebrow">Your momentum</div>
+          <h2>Savings insights</h2>
+          <div class="sub">
+            A quick look at the habits behind your progress.
+          </div>
+          <div class="metric-grid">
+            <div class="metric">
+              <span>Current streak</span><b id="streakValue">0 days</b>
+            </div>
+            <div class="metric">
+              <span>Saved this year</span><b id="yearSaved">Rs. 0</b>
+            </div>
+            <div class="metric">
+              <span>Average per entry</span><b id="averageEntry">Rs. 0</b>
+            </div>
+            <div class="metric">
+              <span>Best saving day</span><b id="bestDay">—</b>
+            </div>
+          </div>
+          <div class="eyebrow" style="margin-top: 17px">Milestones</div>
+          <div class="milestones" id="milestones"></div>
+        </article>
+        <article class="feature-card">
+          <div class="eyebrow">Plan your next step</div>
+          <h2>Savings calculator</h2>
+          <div class="sub">
+            Estimate the daily amount needed to reach a goal.
+          </div>
+          <div class="tool-row">
+            <input
+              class="field"
+              type="number"
+              min="1"
+              id="calcTarget"
+              placeholder="Target amount"
+              aria-label="Target amount"
+            /><input
+              class="field"
+              type="number"
+              min="1"
+              id="calcDays"
+              value="30"
+              placeholder="Days"
+              aria-label="Number of days"
+            />
+          </div>
+          <div class="calc-result" id="calcResult">
+            Enter a target and timeframe to see your daily saving estimate.
+          </div>
+          <div class="eyebrow" style="margin-top: 17px">
+            Monthly savings goal
+          </div>
+          <div class="sub">Set a monthly goal to track your consistency.</div>
+          <div class="goal-control">
+            <input
+              class="field"
+              type="number"
+              min="0"
+              step="any"
+              id="monthlyGoalInput"
+              placeholder="e.g. 15000"
+              aria-label="Monthly savings goal"
+            /><button class="btn" id="saveMonthlyGoal">Save goal</button>
+          </div>
+          <div class="sub" id="monthlyGoalStatus" style="margin-top: 8px">
+            No monthly goal set.
+          </div>
+        </article>
+      </section>
+      <section class="panel chart-panel" style="margin-top: 18px">
+        <div class="panelhead">
+          <div>
+            <h2>Savings growth</h2>
+            <div class="sub">
+              Daily contributions building toward your savings target.
+            </div>
+          </div>
+          <span class="eyebrow">DAILY PROGRESS</span>
+        </div>
+        <div class="chart-wrap">
+          <svg
+            id="savingsChart"
+            viewBox="0 0 700 230"
+            role="img"
+            aria-label="Savings growth over the last six months"
+            preserveAspectRatio="xMidYMid meet"
+          ></svg>
+        </div>
+        <div class="sub" id="chartSummary" style="margin-top: 8px">
+          Your saving activity will appear here.
+        </div>
+      </section>
+      <footer class="footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <h2>AUREVIA<span>.</span></h2>
+            <p>Savings, thoughtfully.</p>
+            <small>Make every rupee count. Build the future you imagine.</small>
+        </div>
+
+        <div class="footer-links">
+            <h3>Explore</h3>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#plans">Savings Plans</a>
+            <a href="#history">History</a>
+        </div>
+
+        <div class="footer-links">
+            <h3>Your Journey</h3>
+            <a href="#overview">Overview</a>
+            <a href="#privacy">Privacy</a>
+            <a href="#plans">Your Goals</a>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2027 AUREVIA. All rights reserved.</p>
+        <span>YOUR GOALS · YOUR PACE · YOUR FUTURE</span>
+    </div>
+</footer>
+    </div>
+
+    <div class="modalback" id="planModal">
+      <div class="modal">
+        <div class="modalhead">
+          <h2 id="modalTitle">Create a savings plan</h2>
+          <button class="iconbtn" data-close="planModal">×</button>
+        </div>
+        <form id="planForm">
+          <input type="hidden" id="planId" />
+          <div class="formgrid">
+            <div class="group full">
+              <label>PLAN NAME</label
+              ><input
+                class="field"
+                id="pName"
+                required
+                maxlength="50"
+                placeholder="e.g. My 2027 savings"
+              />
+            </div>
+            <div class="group">
+              <label>CURRENCY</label
+              ><select class="field" id="pCurrency">
+                <option value="Rs.">PKR — Rs.</option>
+                <option value="$">$ — USD</option>
+                <option value="£">£ — GBP</option>
+                <option value="€">€ — EUR</option>
+              </select>
+            </div>
+            <div class="group">
+              <label>FREQUENCY</label
+              ><select class="field" id="pFrequency">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="group">
+              <label>STARTING AMOUNT</label
+              ><input
+                class="field"
+                id="pStart"
+                type="number"
+                min="0"
+                step="0.01"
+                value="50"
+                required
+              />
+            </div>
+            <div class="group">
+              <label>INCREASE EACH PERIOD</label
+              ><input
+                class="field"
+                id="pIncrease"
+                type="number"
+                min="0"
+                step="0.01"
+                value="10"
+                required
+              />
+            </div>
+            <div class="group">
+              <label>MAXIMUM AMOUNT</label
+              ><input
+                class="field"
+                id="pMax"
+                type="number"
+                min="0"
+                step="0.01"
+                value="300"
+                required
+              />
+            </div>
+            <div class="group">
+              <label>DURATION (PERIODS)</label
+              ><input
+                class="field"
+                id="pDuration"
+                type="number"
+                min="1"
+                max="5000"
+                value="365"
+                required
+              />
+            </div>
+            <div class="group">
+              <label>START DATE</label
+              ><input
+                class="field"
+                id="pDate"
+                type="date"
+                value="2027-01-01"
+                required
+              />
+            </div>
+            <div class="group">
+              <label>TARGET (OPTIONAL)</label
+              ><input
+                class="field"
+                id="pTarget"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="e.g. 100000"
+              />
+            </div>
+            <div class="group">
+              <label>PLAN COLOUR</label
+              ><select class="field" id="pColor">
+                <option value="#b18b55">Champagne gold</option>
+                <option value="#47765b">Forest green</option>
+                <option value="#7189a5">Slate blue</option>
+                <option value="#9a718d">Mauve</option>
+                <option value="#b66b58">Terracotta</option>
+              </select>
+            </div>
+            <div class="group full">
+              <div class="hint">
+                The planned amount increases each period until it reaches your
+                maximum. Your entries are recorded only when you mark a period
+                as saved.
+              </div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn" data-close="planModal">
+              Cancel</button
+            ><button type="submit" class="btn primary">Save plan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modalback" id="calendarModal">
+      <div class="modal">
+        <div class="modalhead">
+          <div>
+            <h2 id="calTitle">Plan calendar</h2>
+            <div class="sub" id="calSub"></div>
+          </div>
+          <button class="iconbtn" data-close="calendarModal">×</button>
+        </div>
+        <div
+          class="calendar-nav"
+          style="justify-content: space-between; margin-bottom: 12px"
+        >
+          <button id="prevMonth">←</button><b id="calMonth"></b
+          ><button id="nextMonth">→</button>
+        </div>
+        <div class="calendar" id="calendarGrid"></div>
+        <p class="hint" style="margin-top: 13px">
+          Tap a date to mark it saved or undo a saved entry. Each completed date
+          is kept in your history.
+        </p>
+      </div>
+    </div>
+
+    <div class="modalback" id="addModal">
+      <div class="modal">
+        <div class="modalhead">
+          <h2>Add a saving entry</h2>
+          <button class="iconbtn" data-close="addModal">×</button>
+        </div>
+        <form id="entryForm">
+          <div class="formgrid">
+            <div class="group full">
+              <label>PLAN</label
+              ><select class="field" id="entryPlan" required></select>
+            </div>
+            <div class="group">
+              <label>DATE</label
+              ><input class="field" type="date" id="entryDate" required />
+            </div>
+            <div class="group">
+              <label>AMOUNT</label
+              ><input
+                class="field"
+                type="number"
+                min="0.01"
+                step="0.01"
+                id="entryAmount"
+                required
+              />
+            </div>
+            <div class="group full">
+              <label>NOTE (OPTIONAL)</label
+              ><input
+                class="field"
+                id="entryNote"
+                maxlength="100"
+                placeholder="A little progress today"
+              />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn" data-close="addModal">
+              Cancel</button
+            ><button class="btn primary" type="submit">Save entry</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="modalback" id="statementModal">
+  <div class="modal">
+    <div class="modalhead">
+      <div>
+        <h2>Export Statement</h2>
+        <div class="sub">Download your savings records.</div>
+      </div>
+      <button class="iconbtn" data-close="statementModal">×</button>
+    </div>
+
+    <div class="group">
+      <label>STATEMENT PERIOD</label>
+      <select class="field" id="statementPeriod">
+        <option value="weekly">Weekly Statement</option>
+        <option value="monthly" selected>Monthly Statement</option>
+        <option value="yearly">Yearly Statement</option>
+      </select>
+    </div>
+
+    <div class="group" style="margin-top:15px">
+      <label>DOWNLOAD FORMAT</label>
+      <select class="field" id="statementFormat">
+        <option value="csv">Excel / CSV</option>
+        <option value="pdf">PDF Statement</option>
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn" data-close="statementModal">Cancel</button>
+      <button class="btn primary" id="downloadStatement">Download Statement</button>
+    </div>
+  </div>
+</div>
+    <div class="toast" id="toast"></div>
+    <script src="script.js" defer></script>
+  </body>
+</html>
